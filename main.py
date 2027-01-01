@@ -1,7 +1,7 @@
 import irc.bot
 import irc.strings
 import datetime
-import threading
+import random
 from function import function
 
 # account auth info
@@ -20,6 +20,7 @@ class TwitchBot(irc.bot.SingleServerIRCBot):
         self.repeat_check = False
         self.latter_status = False
         self.final_send_time = datetime.datetime.now()
+        self.send_delay = random.randint(1, 3)
 
         # create twitch irc connection
         server = 'irc.chat.twitch.tv'
@@ -47,7 +48,8 @@ class TwitchBot(irc.bot.SingleServerIRCBot):
         # make recent second now time - self.recent_second
         recent_second = datetime.datetime.now() - self.final_send_time
         recent_second = round(int(recent_second.seconds))
-        recent_chat = function.get_recent_chat(chat_log, recent_second)
+        # recent_chat = function.get_recent_chat(chat_log, recent_second)
+        recent_chat = function.get_recent_chat(chat_log, 30)
 
         average_1 = function.count_latter(function.get_recent_chat(recent_chat, 30), 'ㅋ', 'all')
         average_2 = function.count_latter(function.get_recent_chat(recent_chat, 5), 'ㅋ', 'all')
@@ -64,7 +66,7 @@ class TwitchBot(irc.bot.SingleServerIRCBot):
             # send message to chat
             echoing_message = "ㅋ" * function.get_latter_average(recent_chat, 'ㅋ')
             if echoing_message != "ㅋ":
-                # self.connection.privmsg(self.channel, "echo " + echoing_message)
+                # self.connection.privmsg(self.channel, echoing_message)
                 print("echo " + echoing_message)
                 self.repeat_check = True
 
@@ -72,7 +74,7 @@ class TwitchBot(irc.bot.SingleServerIRCBot):
         # print("[{}] {}: {}".format(message_time, username, message))
 
 def main():
-    bot = TwitchBot(username, client_id, token, 'bttolang')
+    bot = TwitchBot(username, client_id, token, 'ryung971219')
     bot.start()
 
 if __name__ == '__main__':
